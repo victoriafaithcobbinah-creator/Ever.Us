@@ -30,10 +30,18 @@ const poolTelemetry = {
   totalDurationMs: 0,
 };
 
+
 export const createPool = () => {
   if (!global._postgresPool) {
-    const maxConnections = Math.max(5, Math.min(20, Number(process.env.DB_POOL_MAX || 10)));
-    const minConnections = Math.max(0, Math.min(maxConnections, Number(process.env.DB_POOL_MIN || 1)));
+    const maxConnections = Math.max(
+      5,
+      Math.min(20, Number(process.env.DB_POOL_MAX || 10))
+    );
+
+    const minConnections = Math.max(
+      0,
+      Math.min(maxConnections, Number(process.env.DB_POOL_MIN || 1))
+    );
 
     global._postgresPool = new Pool({
       host: process.env.SQL_HOST,
@@ -52,18 +60,16 @@ export const createPool = () => {
       maxUses: 7500,
       statement_timeout: 15000,
     });
-  }
-
-  return global._postgresPool;
-};
 
     global._postgresPool.on('error', (err) => {
       poolTelemetry.poolErrors += 1;
       console.error('Unexpected error on idle SQL pool client:', err);
     });
   }
+
   return global._postgresPool;
 };
+
 
 export const pool = createPool();
 
@@ -394,4 +400,4 @@ export async function ensurePostgresRlsPolicies() {
     }
   }
 }
-
+     
