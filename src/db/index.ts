@@ -32,13 +32,19 @@ const poolTelemetry = {
 
 export const createPool = () => {
   if (!global._postgresPool) {
-    const maxConnections = Math.max(5, Math.min(100, Number(process.env.DB_POOL_MAX || 25)));
-    const minConnections = Math.max(0, Math.min(maxConnections, Number(process.env.DB_POOL_MIN || 2)));
+    const maxConnections = Math.max(5, Math.min(20, Number(process.env.DB_POOL_MAX || 10)));
+    const minConnections = Math.max(0, Math.min(maxConnections, Number(process.env.DB_POOL_MIN || 1)));
+
     global._postgresPool = new Pool({
       host: process.env.SQL_HOST,
+      port: Number(process.env.SQL_PORT || 10502),
       user: process.env.SQL_USER,
       password: process.env.SQL_PASSWORD,
       database: process.env.SQL_DB_NAME,
+      ssl: {
+        ca: process.env.SQL_SSL_CA,
+        rejectUnauthorized: true,
+      },
       max: maxConnections,
       min: minConnections,
       idleTimeoutMillis: 30000,
@@ -46,6 +52,10 @@ export const createPool = () => {
       maxUses: 7500,
       statement_timeout: 15000,
     });
+  }
+
+  return global._postgresPool;
+};
 
     global._postgresPool.on('error', (err) => {
       poolTelemetry.poolErrors += 1;
