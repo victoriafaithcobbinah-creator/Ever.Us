@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://everus-backend-im74.onrender.com/api/:path*"
+      "destination": "https://everus-0kk1.onrender.com"
     }
   ]
 }
