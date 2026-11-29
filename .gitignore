@@ -11,3 +11,4 @@ data/
 dev-dist/
 certs/
 *.pem
+drizzle/batches/
